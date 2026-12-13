@@ -4,8 +4,19 @@ on:
   # Runs automatically every 6 hours even when your laptop is off
   schedule:
     - cron: '0 */6 * * *'
-  # Lets you tap "Run workflow" manually from your mobile phone anytime
+  # Lets you tap "Run workflow" from your phone OR trigger via Hermes WhatsApp
   workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Prompt or topic for the workflow'
+        required: false
+        default: 'Default scheduled topic'
+        type: string
+      action_type:
+        description: 'Task type (e.g., generate_video, social_post)'
+        required: false
+        default: 'generate_video'
+        type: string
 
 jobs:
   run-agent:
@@ -19,12 +30,19 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Gemini SDK and Cloud Browser
+      - name: Install Gemini SDK, Cloud Browser, and Google Drive API
         run: |
-          pip install google-genai playwright
+          pip install google-genai google-api-python-client google-auth playwright requests
           playwright install chromium
 
       - name: Run AI Agent
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-        run: python bot.py
+          GEMINI_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GDRIVE_SERVICE_ACCOUNT: ${{ secrets.GDRIVE_SERVICE_ACCOUNT }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TASK_TOPIC: ${{ inputs.topic }}
+          ACTION_TYPE: ${{ inputs.action_type }}
+        run: python scripts/run_pipeline.py
