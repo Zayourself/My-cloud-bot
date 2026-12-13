@@ -21,7 +21,7 @@ Based on these trending topics, write 1 engaging social media post (under 250 ch
 """
 
 response = client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-2.5-flash-lite",
     contents=prompt,
 )
 
