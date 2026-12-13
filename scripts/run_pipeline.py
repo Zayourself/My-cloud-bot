@@ -23,7 +23,7 @@ def generate_prompt_with_gemini(topic: str) -> str:
     """Uses Google AI Studio free tier to generate a clean video prompt."""
     client = genai.Client(api_key=GEMINI_API_KEY)
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=(
             f"Write a concise, vivid 1-paragraph visual prompt for an AI video "
             f"generator about: {topic}. Output only the prompt text."
